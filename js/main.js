@@ -1,38 +1,31 @@
 /**
  * Craft Creator — Main Frontend Module
  * Designed & Developed by Yash Shevde
+ *
+ * Single Source of Truth:
+ * - Fetches /config/site-data.json from ImageKit with cache-busting (?v=timestamp).
+ * - Falls back cleanly to data/site-data.json if ImageKit config is unreachable.
  */
 
-// ImageKit portfolio base URL (clear to "" to serve local fallback images from images/)
-const IMAGEKIT_BASE_URL = "https://ik.imagekit.io/psigw9slj/portfolio/";
-
-const GALLERY_MANIFEST_URL = "data/gallery.json";
+const IMAGEKIT_CDN_BASE = "https://ik.imagekit.io/psigw9slj";
+const REMOTE_SITE_DATA_URL = `${IMAGEKIT_CDN_BASE}/config/site-data.json`;
+const FALLBACK_SITE_DATA_URL = "data/site-data.json";
 
 const GALLERY_CATEGORIES = ["motion", "nature", "product", "urban"];
 
-function isImageKitConfigured() {
-  const trimmed = IMAGEKIT_BASE_URL.trim();
-  return (
-    trimmed.length > 0 &&
-    !trimmed.includes("YOUR_IMAGEKIT_URL_ENDPOINT")
-  );
-}
-
 function resolveImageUrl(item, variant = "grid") {
-  if (isImageKitConfigured()) {
-    const base = IMAGEKIT_BASE_URL.trim().replace(/\/+$/, "") + "/";
-    const transform =
-      variant === "lightbox" ? "tr=w-1600,q-85,f-auto" : "tr=w-900,q-80,f-auto";
-    if (item.ikPath) {
-      const cleanPath = item.ikPath.replace(/^\/+/, "");
-      return `${base}${cleanPath}?${transform}`;
-    }
-    if (item.url) {
-      const sep = item.url.includes("?") ? "&" : "?";
-      return `${item.url}${sep}${transform}`;
-    }
+  const transform =
+    variant === "lightbox" ? "tr=w-1600,q-85,f-auto" : "tr=w-900,q-80,f-auto";
+
+  if (item.url) {
+    const sep = item.url.includes("?") ? "&" : "?";
+    return `${item.url}${sep}${transform}`;
   }
-  return item.localPath || item.url || "";
+  if (item.ikPath) {
+    const cleanPath = item.ikPath.replace(/^\/+/, "");
+    return `${IMAGEKIT_CDN_BASE}/portfolio/${cleanPath}?${transform}`;
+  }
+  return item.localPath || "";
 }
 
 /* ==========================================================================
@@ -121,7 +114,7 @@ const Lightbox = (() => {
       counterEl.textContent = `${current} / ${total}`;
     }
     if (captionEl) {
-      captionEl.textContent = item.caption || item.filename || "";
+      captionEl.textContent = item.caption || item.filename || item.name || "";
     }
   }
 
@@ -182,19 +175,174 @@ const Lightbox = (() => {
 })();
 
 /* ==========================================================================
-   Gallery Manifest Loader
+   Central Site Data Loader (ImageKit /config/site-data.json + local fallback)
    ========================================================================== */
-async function fetchGalleryItems() {
+async function fetchSiteData() {
+  const bust = `v=${Date.now()}`;
   try {
-    const response = await fetch(GALLERY_MANIFEST_URL, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    const remoteRes = await fetch(`${REMOTE_SITE_DATA_URL}?${bust}`, {
+      cache: "no-store",
+    });
+    if (remoteRes.ok) {
+      const data = await remoteRes.json();
+      if (data && Array.isArray(data.gallery)) {
+        return data;
+      }
     }
-    const data = await response.json();
-    return Array.isArray(data.items) ? data.items : [];
+  } catch {
+    // Fall back to local data/site-data.json
+  }
+
+  try {
+    const localRes = await fetch(`${FALLBACK_SITE_DATA_URL}?${bust}`, {
+      cache: "no-store",
+    });
+    if (localRes.ok) {
+      const data = await localRes.json();
+      if (data && Array.isArray(data.gallery)) {
+        return data;
+      }
+    }
   } catch (err) {
-    console.error("Failed to load gallery manifest:", err);
-    return [];
+    console.error("Failed to load site-data.json:", err);
+  }
+
+  return { hero: {}, about: {}, contact: {}, gallery: [] };
+}
+
+function applySiteContent(siteData) {
+  const hero = siteData.hero || {};
+  const about = siteData.about || {};
+  const contact = siteData.contact || {};
+  const gallery = Array.isArray(siteData.gallery) ? siteData.gallery : [];
+
+  // Hero
+  const heroTitleEl = document.getElementById("hero-title");
+  if (heroTitleEl && hero.title) {
+    if (hero.title === "Hello, My Name is Anuj Gurav.") {
+      heroTitleEl.innerHTML = 'Hello, My Name is <span class="display-italic">Anuj Gurav.</span>';
+    } else {
+      heroTitleEl.textContent = hero.title;
+    }
+  }
+
+  const heroSubEl = document.getElementById("hero-subtitle");
+  if (heroSubEl && hero.subtitle) {
+    heroSubEl.textContent = hero.subtitle;
+  }
+
+  // About
+  const aboutBioEl = document.getElementById("about-bio");
+  if (aboutBioEl && about.biography) {
+    aboutBioEl.textContent = about.biography;
+  }
+  const aboutPortraitEl = document.getElementById("about-portrait");
+  if (aboutPortraitEl && about.portraitUrl) {
+    aboutPortraitEl.src = about.portraitUrl;
+  }
+
+  // Contact
+  const cleanDigits = (v) => String(v || "").replace(/\D/g, "");
+
+  if (contact.phone) {
+    const el = document.getElementById("contact-phone-primary");
+    if (el) {
+      el.href = `tel:+${cleanDigits(contact.phone)}`;
+      el.textContent = `Call: ${contact.phone}`;
+    }
+  }
+  if (contact.phoneAlt) {
+    const el = document.getElementById("contact-phone-alt");
+    if (el) {
+      el.href = `tel:+${cleanDigits(contact.phoneAlt)}`;
+      el.textContent = `Call: ${contact.phoneAlt}`;
+    }
+  }
+
+  if (contact.whatsapp) {
+    const waUrl = `https://wa.me/${cleanDigits(contact.whatsapp)}`;
+    const waLedger = document.getElementById("contact-whatsapp-ledger");
+    if (waLedger) {
+      waLedger.href = waUrl;
+      waLedger.textContent = `WhatsApp: ${contact.whatsapp}`;
+    }
+    const waCard = document.getElementById("contact-whatsapp-card");
+    if (waCard) waCard.href = waUrl;
+    const waVal = document.getElementById("contact-whatsapp-value");
+    if (waVal) waVal.textContent = contact.whatsapp;
+  }
+
+  if (contact.email) {
+    const mailUrl = `mailto:${contact.email}`;
+    const emailPrimary = document.getElementById("contact-email-primary");
+    if (emailPrimary) {
+      emailPrimary.href = mailUrl;
+      emailPrimary.textContent = contact.email;
+    }
+    const emailCard = document.getElementById("contact-email-card");
+    if (emailCard) emailCard.href = mailUrl;
+    const emailVal = document.getElementById("contact-email-value");
+    if (emailVal) emailVal.textContent = contact.email;
+  }
+  if (contact.emailAlt) {
+    const el = document.getElementById("contact-email-alt");
+    if (el) {
+      el.href = `mailto:${contact.emailAlt}`;
+      el.textContent = contact.emailAlt;
+    }
+  }
+
+  if (contact.location) {
+    const locEl = document.getElementById("contact-location");
+    if (locEl) locEl.textContent = contact.location;
+  }
+
+  if (contact.instagramHandle || contact.instagramUrl) {
+    const handle = (contact.instagramHandle || "craftcreator").replace(/^@/, "");
+    const igUrl = contact.instagramUrl || `https://www.instagram.com/${handle}/`;
+    const ctaLink = document.getElementById("insta-cta-link");
+    if (ctaLink) {
+      ctaLink.href = igUrl;
+      ctaLink.innerHTML = `@${handle} on Instagram &rarr;`;
+    }
+    const dmLink = document.getElementById("contact-instagram-dm");
+    if (dmLink) {
+      dmLink.href = igUrl;
+      dmLink.innerHTML = `DM @${handle} on Instagram &rarr;`;
+    }
+  }
+
+  // Dynamic Project Series Counts & Archive Total
+  const seriesLabels = [
+    { key: "product", numeral: "Series I" },
+    { key: "motion", numeral: "Series II" },
+    { key: "urban", numeral: "Series III" },
+    { key: "nature", numeral: "Series IV" },
+  ];
+
+  let archiveTotal = 0;
+  seriesLabels.forEach(({ key, numeral }) => {
+    const catItems = gallery.filter((item) => item.category === key);
+    archiveTotal += catItems.length;
+    const countEl = document.getElementById(`series-count-${key}`);
+    if (countEl) {
+      countEl.textContent = `${numeral} · ${catItems.length} Plate${catItems.length === 1 ? "" : "s"}`;
+    }
+    const thumbEl = document.getElementById(`series-thumb-${key}`);
+    if (thumbEl && catItems.length > 0) {
+      thumbEl.src = resolveImageUrl(catItems[0], "grid");
+      thumbEl.addEventListener("error", () => {
+        if (catItems[0].localPath && !thumbEl.dataset.fallbackApplied) {
+          thumbEl.dataset.fallbackApplied = "1";
+          thumbEl.src = catItems[0].localPath;
+        }
+      });
+    }
+  });
+
+  const archiveLabelEl = document.getElementById("archive-total-label");
+  if (archiveLabelEl && archiveTotal > 0) {
+    archiveLabelEl.textContent = `Explore all ${archiveTotal} plates with category filtering & fullscreen lightbox`;
   }
 }
 
@@ -214,7 +362,7 @@ function createGalleryImg(item) {
 }
 
 /* ==========================================================================
-   Instagram Filmstrip (index.html)
+   Instagram Filmstrip with Prev/Next Controls & Snap Scroll (index.html)
    ========================================================================== */
 function renderInstagramStrip(allItems) {
   const strip = document.getElementById("instaScroll");
@@ -224,19 +372,29 @@ function renderInstagramStrip(allItems) {
   if (!instaItems.length) return;
 
   const fragment = document.createDocumentFragment();
-  for (let pass = 0; pass < 2; pass++) {
-    instaItems.forEach((item, idx) => {
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "insta-tile";
-      tile.setAttribute("aria-label", `View ${item.caption || "Instagram photo"}`);
-      tile.appendChild(createGalleryImg(item));
-      tile.addEventListener("click", () => Lightbox.open(instaItems, idx, tile));
-      fragment.appendChild(tile);
-    });
-  }
+  instaItems.forEach((item, idx) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "insta-tile";
+    tile.setAttribute("aria-label", `View ${item.caption || "Instagram photo"}`);
+    tile.appendChild(createGalleryImg(item));
+    tile.addEventListener("click", () => Lightbox.open(instaItems, idx, tile));
+    fragment.appendChild(tile);
+  });
+
   strip.innerHTML = "";
   strip.appendChild(fragment);
+
+  const prevBtn = document.getElementById("insta-prev");
+  const nextBtn = document.getElementById("insta-next");
+  const stepWidth = 220;
+
+  prevBtn?.addEventListener("click", () => {
+    strip.scrollBy({ left: -stepWidth, behavior: "smooth" });
+  });
+  nextBtn?.addEventListener("click", () => {
+    strip.scrollBy({ left: stepWidth, behavior: "smooth" });
+  });
 }
 
 /* ==========================================================================
@@ -296,7 +454,7 @@ function initArchiveGallery(allItems) {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "gallery-card";
-      card.setAttribute("aria-label", `Open ${item.caption || item.filename}`);
+      card.setAttribute("aria-label", `Open ${item.caption || item.filename || item.name}`);
 
       const media = document.createElement("div");
       media.className = "gallery-media";
@@ -307,7 +465,7 @@ function initArchiveGallery(allItems) {
 
       const caption = document.createElement("span");
       caption.className = "gallery-caption";
-      caption.textContent = item.caption || item.filename;
+      caption.textContent = item.caption || item.filename || item.name;
 
       const tag = document.createElement("span");
       tag.className = "gallery-cat-tag";
@@ -374,7 +532,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   initRevealAnimations();
   Lightbox.init();
 
-  const items = await fetchGalleryItems();
-  renderInstagramStrip(items);
-  initArchiveGallery(items);
+  const siteData = await fetchSiteData();
+  applySiteContent(siteData);
+  renderInstagramStrip(siteData.gallery || []);
+  initArchiveGallery(siteData.gallery || []);
 });

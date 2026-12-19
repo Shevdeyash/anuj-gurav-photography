@@ -290,6 +290,65 @@ function sanitizeText(value, maxLen = 500) {
     .slice(0, maxLen);
 }
 
+async function authorizeAdmin(event) {
+  const session = verifySession(event);
+  if (session) {
+    return { authorized: true, method: "session", session };
+  }
+  const headers = event.headers || {};
+  const headerPassword = headers["x-admin-password"] || headers["X-Admin-Password"] || "";
+  if (typeof headerPassword === "string" && headerPassword.length > 0) {
+    const valid = await verifyAdminPassword(headerPassword);
+    if (valid) {
+      return { authorized: true, method: "header", session: null };
+    }
+  }
+  return { authorized: false, method: null, session: null };
+}
+
+function getImageKitConfig() {
+  return {
+    urlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT || "").trim().replace(/\/+$/, ""),
+    publicKey: (process.env.IMAGEKIT_PUBLIC_KEY || "").trim(),
+    privateKey: (process.env.IMAGEKIT_PRIVATE_KEY || "").trim(),
+  };
+}
+
+function getImageKitBasicAuthHeader(privateKey) {
+  return `Basic ${Buffer.from(`${privateKey}:`).toString("base64")}`;
+}
+
+async function resolveImageKitFileId(privateKey, fileId, ikPath) {
+  const cleanId = sanitizeText(fileId, 120);
+  if (cleanId) return cleanId;
+
+  const cleanPath = sanitizeText(ikPath, 260).replace(/^\/+/, "");
+  if (!cleanPath) return "";
+
+  const parts = cleanPath.split("/");
+  const name = parts.pop();
+  const folder = parts.length ? `/portfolio/${parts.join("/")}` : "/portfolio";
+  const query = new URLSearchParams({
+    path: folder,
+    searchQuery: `name = "${name.replace(/"/g, "")}"`,
+    limit: "5",
+  });
+
+  const res = await fetch(`https://api.imagekit.io/v1/files?${query.toString()}`, {
+    method: "GET",
+    headers: {
+      Authorization: getImageKitBasicAuthHeader(privateKey),
+      Accept: "application/json",
+    },
+  });
+  if (!res.ok) return "";
+  const list = await res.json().catch(() => []);
+  if (Array.isArray(list) && list.length > 0 && list[0].fileId) {
+    return list[0].fileId;
+  }
+  return "";
+}
+
 module.exports = {
   isAuthConfigured,
   getMissingAuthVars,
@@ -297,11 +356,15 @@ module.exports = {
   saveStoredPassword,
   createSessionToken,
   verifySession,
+  authorizeAdmin,
   buildSessionCookie,
   getClientIpHash,
   isAllowedOrigin,
   jsonResponse,
   parseJsonBody,
   getConfigStatus,
+  getImageKitConfig,
+  getImageKitBasicAuthHeader,
+  resolveImageKitFileId,
   sanitizeText,
 };

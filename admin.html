@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="surface-dark">
+<body class="surface-dark admin-page">
 
   <main class="admin-shell">
     <div class="container">
@@ -26,10 +26,10 @@
             Craft Creator &mdash; Media Manager
           </h1>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+        <div class="admin-header-actions">
           <span id="admin-user-badge" class="eyebrow" hidden></span>
           <a href="index.html" class="btn btn-outline-dark">View Site</a>
-          <button type="button" id="admin-logout-btn" class="btn btn-outline-dark" hidden>Sign Out</button>
+          <button type="button" id="admin-logout-btn" class="btn btn-signout" hidden>Sign Out</button>
         </div>
       </header>
 
@@ -39,7 +39,7 @@
         <h2 class="display-title" style="font-size: 1.85rem; margin: 0.5rem 0 1rem;">
           Sign In to Studio Console
         </h2>
-        <p style="font-size: 0.88rem; color: var(--ink-light-muted); margin-bottom: 1.5rem;">
+        <p style="font-size: 0.92rem; color: var(--ink-light-muted); margin-bottom: 1.5rem;">
           Authenticated server-side via signed HttpOnly session cookie.
         </p>
 
@@ -65,7 +65,8 @@
         <div id="admin-config-bar" class="config-status-bar" aria-label="Backend configuration status">
           <div class="config-badges">
             <span id="cfg-auth" class="config-badge">Auth: Checking...</span>
-            <span id="cfg-imagekit" class="config-badge">ImageKit Upload: Checking...</span>
+            <span id="cfg-imagekit" class="config-badge">ImageKit: Checking...</span>
+            <span id="cfg-sitedata" class="config-badge">Site Data: Checking...</span>
           </div>
         </div>
 
@@ -126,7 +127,7 @@
                 <div class="field">
                   <label for="upload-file">Select Image</label>
                   <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose image file to upload">
-                    <p style="font-size: 0.88rem; color: var(--ink-light);">Drop image here or click to browse</p>
+                    <p style="font-size: 0.92rem; color: var(--ink-light);">Drop image here or click to browse</p>
                     <p id="upload-file-meta" class="eyebrow" style="margin-top: 0.45rem;">JPG, JPEG, PNG, WEBP</p>
                   </div>
                   <input type="file" id="upload-file" accept="image/*" class="sr-only" />
@@ -155,20 +156,21 @@
             </form>
           </div>
 
-          <!-- Manifest Editor & Export -->
+          <!-- Gallery Catalog & Sync -->
           <div class="admin-panel">
             <div class="admin-panel-head">
               <div>
-                <p class="eyebrow">02 &mdash; Manifest</p>
+                <p class="eyebrow">02 &mdash; Synchronized Catalog</p>
                 <h2 style="margin: 0; padding: 0; border: 0;">Gallery Catalog (<span id="admin-item-count">0</span>)</h2>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <button type="button" id="sync-sitedata-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Save Catalog</button>
                 <button type="button" id="copy-json-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Copy JSON</button>
-                <button type="button" id="export-json-btn" class="btn btn-primary" style="padding: 0.6rem 1rem;">Export gallery.json</button>
+                <button type="button" id="export-json-btn" class="btn btn-primary" style="padding: 0.6rem 1rem;">Export site-data.json</button>
               </div>
             </div>
 
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;" id="admin-filter-tabs">
+            <div class="admin-filter-row" id="admin-filter-tabs" role="tablist" aria-label="Filter gallery catalog">
               <button type="button" class="filter-btn is-active" data-category="all">All</button>
               <button type="button" class="filter-btn" data-category="motion">Motion</button>
               <button type="button" class="filter-btn" data-category="nature">Nature</button>
@@ -177,22 +179,85 @@
               <button type="button" class="filter-btn" data-category="instagram">Instagram</button>
             </div>
 
+            <div id="catalog-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
             <div id="admin-items-list" class="admin-items-list">
               <!-- Populated by js/admin.js -->
             </div>
           </div>
         </div>
 
-        <!-- Settings Section -->
-        <section class="admin-panel" style="margin-top: 2rem;" aria-label="Studio Settings">
+        <!-- Site Details Editor -->
+        <section class="admin-panel" style="margin-top: 2rem;" aria-label="Site Details Editor">
           <div class="admin-panel-head">
             <div>
-              <p class="eyebrow">03 &mdash; Security &amp; Settings</p>
+              <p class="eyebrow">03 &mdash; Live Website Content</p>
+              <h2 style="margin: 0; padding: 0; border: 0;">Site Details Editor</h2>
+            </div>
+          </div>
+
+          <form id="site-details-form" novalidate>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="site-hero-title">Hero Title</label>
+                <input type="text" id="site-hero-title" name="heroTitle" placeholder="Hello, My Name is Anuj Gurav." required />
+              </div>
+
+              <div class="field">
+                <label for="site-instagram-handle">Instagram Handle</label>
+                <input type="text" id="site-instagram-handle" name="instagramHandle" placeholder="craftcreator" required />
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="site-hero-subtitle">Hero Subtitle</label>
+                <textarea id="site-hero-subtitle" name="heroSubtitle" style="min-height: 5.5rem;" required></textarea>
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="site-about-bio">About Biography (English)</label>
+                <textarea id="site-about-bio" name="aboutBio" style="min-height: 7.5rem;" required></textarea>
+              </div>
+
+              <div class="field">
+                <label for="site-contact-email">Contact Email</label>
+                <input type="email" id="site-contact-email" name="contactEmail" placeholder="anuj.n.gurav@slrtce.com" required />
+              </div>
+
+              <div class="field">
+                <label for="site-contact-phone">Contact Phone</label>
+                <input type="tel" id="site-contact-phone" name="contactPhone" placeholder="+91 73854 45206" required />
+              </div>
+
+              <div class="field">
+                <label for="site-whatsapp">WhatsApp Number</label>
+                <input type="tel" id="site-whatsapp" name="whatsapp" placeholder="+91 73854 45206" required />
+              </div>
+
+              <div class="field">
+                <label for="site-location">Studio Location</label>
+                <input type="text" id="site-location" name="location" placeholder="Goregaon (W), Mumbai - 400104, Maharashtra" required />
+              </div>
+            </div>
+
+            <div style="margin-top: 1.35rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;">
+              <button type="submit" id="save-site-details-btn" class="btn btn-primary">Save Changes</button>
+              <span class="eyebrow">Saves directly to ImageKit /config/site-data.json</span>
+            </div>
+
+            <div id="site-details-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <!-- Settings Section -->
+        <section class="admin-panel admin-settings-panel" style="margin-top: 2rem;" aria-label="Studio Settings">
+          <div class="admin-panel-head">
+            <div>
+              <p class="eyebrow">04 &mdash; Security &amp; Settings</p>
               <h2 style="margin: 0; padding: 0; border: 0;">Change Admin Password</h2>
             </div>
           </div>
 
-          <form id="change-password-form" novalidate style="max-width: 34rem;">
+          <form id="change-password-form" novalidate class="password-form">
             <div class="form-grid">
               <div class="field">
                 <label for="current-password">Current Password</label>
@@ -209,8 +274,8 @@
                 <input type="password" id="confirm-password" name="confirmPassword" autocomplete="new-password" placeholder="Re-enter new studio password" minlength="8" required />
               </div>
 
-              <div style="margin-top: 0.25rem;">
-                <button type="submit" id="save-password-btn" class="btn btn-primary">Save Password</button>
+              <div style="margin-top: 0.5rem;">
+                <button type="submit" id="save-password-btn" class="btn btn-primary">Update Password</button>
               </div>
             </div>
 

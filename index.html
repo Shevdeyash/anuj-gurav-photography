@@ -113,10 +113,10 @@
             <span aria-hidden="true">&middot;</span>
             <span lang="mr" class="marathi-inline">प्रकाश आणि कला</span>
           </div>
-          <h1 class="display-title hero-title">
+          <h1 id="hero-title" class="display-title hero-title">
             Hello, My Name is <span class="display-italic">Anuj Gurav.</span>
           </h1>
-          <p class="hero-lead">
+          <p id="hero-subtitle" class="hero-lead">
             A photographer and visual storyteller capturing emotion, light, and timeless frames — shaped by the craft heritage of Kolhapur, the Sahyadri landscapes of Satara, and the rhythm of Mumbai.
           </p>
           <div class="hero-actions">
@@ -222,11 +222,11 @@
         <div class="projects-grid">
           <a href="projects.html#product" class="project-card" data-reveal>
             <div class="project-thumb">
-              <img src="images/project1.jpeg" alt="Product Photoshoot series" width="600" height="800" loading="lazy" />
+              <img id="series-thumb-product" src="images/gallery/product/1.jpeg" alt="Product Photoshoot series" width="600" height="800" loading="lazy" />
             </div>
             <div class="project-meta">
               <div>
-                <div class="project-series">Series I &middot; 15 Plates</div>
+                <div id="series-count-product" class="project-series">Series I &middot; 15 Plates</div>
                 <h3 class="project-name">Product Photoshoot</h3>
               </div>
               <span class="project-arrow" aria-hidden="true">&rarr;</span>
@@ -235,11 +235,11 @@
 
           <a href="projects.html#motion" class="project-card" data-reveal>
             <div class="project-thumb">
-              <img src="images/project2.jpeg" alt="Motion Portrait series" width="600" height="800" loading="lazy" />
+              <img id="series-thumb-motion" src="images/project2.jpeg" alt="Motion Portrait series" width="600" height="800" loading="lazy" />
             </div>
             <div class="project-meta">
               <div>
-                <div class="project-series">Series II &middot; 15 Plates</div>
+                <div id="series-count-motion" class="project-series">Series II &middot; 15 Plates</div>
                 <h3 class="project-name">Motion Portrait</h3>
               </div>
               <span class="project-arrow" aria-hidden="true">&rarr;</span>
@@ -248,11 +248,11 @@
 
           <a href="projects.html#urban" class="project-card" data-reveal>
             <div class="project-thumb">
-              <img src="images/project3.jpeg" alt="Urban Portrait series" width="600" height="800" loading="lazy" />
+              <img id="series-thumb-urban" src="images/project3.jpeg" alt="Urban Portrait series" width="600" height="800" loading="lazy" />
             </div>
             <div class="project-meta">
               <div>
-                <div class="project-series">Series III &middot; 15 Plates</div>
+                <div id="series-count-urban" class="project-series">Series III &middot; 15 Plates</div>
                 <h3 class="project-name">Urban Portrait</h3>
               </div>
               <span class="project-arrow" aria-hidden="true">&rarr;</span>
@@ -261,11 +261,11 @@
 
           <a href="projects.html#nature" class="project-card" data-reveal>
             <div class="project-thumb">
-              <img src="images/project4.jpeg" alt="Nature Minimal series" width="600" height="800" loading="lazy" />
+              <img id="series-thumb-nature" src="images/project4.jpeg" alt="Nature Minimal series" width="600" height="800" loading="lazy" />
             </div>
             <div class="project-meta">
               <div>
-                <div class="project-series">Series IV &middot; 15 Plates</div>
+                <div id="series-count-nature" class="project-series">Series IV &middot; 15 Plates</div>
                 <h3 class="project-name">Nature Minimal</h3>
               </div>
               <span class="project-arrow" aria-hidden="true">&rarr;</span>
@@ -274,7 +274,7 @@
         </div>
 
         <div class="projects-archive-bar">
-          <p class="eyebrow">Explore all 60 plates with category filtering &amp; fullscreen lightbox</p>
+          <p id="archive-total-label" class="eyebrow">Explore all 60 plates with category filtering &amp; fullscreen lightbox</p>
           <a href="projects.html#all" class="btn btn-outline-dark">Open Full Archive &rarr;</a>
         </div>
 
@@ -285,14 +285,20 @@
               <p class="eyebrow">03 &mdash; Field Notes &middot; <span lang="mr" class="marathi-inline">क्षणचित्रे</span></p>
               <h2 class="display-title section-title">From <span class="display-italic">Instagram</span></h2>
             </div>
-            <a href="https://www.instagram.com/craft._.creator/?__pwa=1" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
-              @craftcreator on Instagram &rarr;
-            </a>
+            <div class="instagram-controls">
+              <div class="insta-nav-group" aria-label="Instagram strip navigation">
+                <button type="button" id="insta-prev" class="insta-nav-btn" aria-label="Previous Instagram photos">&larr;</button>
+                <button type="button" id="insta-next" class="insta-nav-btn" aria-label="Next Instagram photos">&rarr;</button>
+              </div>
+              <a id="insta-cta-link" href="https://www.instagram.com/craft._.creator/?__pwa=1" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
+                @craftcreator on Instagram &rarr;
+              </a>
+            </div>
           </div>
 
           <div class="instagram-strip-wrap">
             <div id="instaScroll" class="instagram-strip" aria-label="Instagram gallery highlights">
-              <!-- Populated dynamically from gallery manifest via js/main.js -->
+              <!-- Populated dynamically from site-data.json via js/main.js -->
             </div>
           </div>
         </div>
@@ -329,7 +335,7 @@
 
         <div class="about-grid">
           <figure class="portrait-frame" data-reveal>
-            <img src="images/profile.png" alt="Portrait of Anuj Gurav" width="600" height="750" loading="lazy" />
+            <img id="about-portrait" src="images/studio-monogram.svg" alt="Craft Creator — Anuj Gurav Studio Crest" width="600" height="750" loading="lazy" />
             <figcaption class="portrait-caption">
               <span>Anuj Gurav</span>
               <span>Mumbai, Maharashtra</span>
@@ -337,7 +343,7 @@
           </figure>
 
           <div data-reveal>
-            <p class="about-bio">
+            <p id="about-bio" class="about-bio">
               Hi! I'm Anuj Gurav — an Electronics and Telecommunication (EXTC) Engineering graduate with a deep passion for photography. While my academic background trained me in precision and systems, my creative identity lives behind the camera. From casual college shoots to portraits, commercial product studies, and travel frames, I focus on capturing honest emotion and timeless visual stories, occasionally crafting short reels for clients alongside photography sessions.
             </p>
 
@@ -390,9 +396,9 @@
               <h3>Call / WhatsApp</h3>
               <p>Feel free to ring or message on WhatsApp anytime to plan a shoot or share references.</p>
               <div class="contact-values">
-                <a href="https://wa.me/917385445206" target="_blank" rel="noopener noreferrer">WhatsApp: +91 73854 45206</a>
-                <a href="tel:+917385445206">Call: +91 73854 45206</a>
-                <a href="tel:+919321443452">Call: +91 93214 43452</a>
+                <a id="contact-whatsapp-ledger" href="https://wa.me/917385445206" target="_blank" rel="noopener noreferrer">WhatsApp: +91 73854 45206</a>
+                <a id="contact-phone-primary" href="tel:+917385445206">Call: +91 73854 45206</a>
+                <a id="contact-phone-alt" href="tel:+919321443452">Call: +91 93214 43452</a>
               </div>
             </div>
 
@@ -400,8 +406,8 @@
               <h3>Email</h3>
               <p>Share your project brief or collaboration ideas — replies usually within 24 hours.</p>
               <div class="contact-values">
-                <a href="mailto:anuj.n.gurav@slrtce.com">anuj.n.gurav@slrtce.com</a>
-                <a href="mailto:shevdeyash09@gmail.com">shevdeyash09@gmail.com</a>
+                <a id="contact-email-primary" href="mailto:anuj.n.gurav@slrtce.com">anuj.n.gurav@slrtce.com</a>
+                <a id="contact-email-alt" href="mailto:shevdeyash09@gmail.com">shevdeyash09@gmail.com</a>
               </div>
             </div>
 
@@ -409,12 +415,12 @@
               <h3>Studio Base</h3>
               <p>Working from Mumbai while drawing creative inspiration from Kolhapur, Satara, and the Western Ghats.</p>
               <div class="contact-values">
-                <span>Goregaon (W), Mumbai - 400104, Maharashtra</span>
+                <span id="contact-location">Goregaon (W), Mumbai - 400104, Maharashtra</span>
               </div>
             </div>
 
             <div class="contact-row">
-              <p class="display-italic" style="font-family: var(--font-display); font-size: 1.2rem; color: var(--ink-light-muted);">
+              <p class="display-italic" style="font-family: var(--font-display); font-size: 1.25rem; color: var(--ink-light-muted);">
                 “If your moment matters, it deserves to be seen with soul.”
               </p>
             </div>
@@ -428,29 +434,29 @@
               <p class="contact-primary-desc">
                 For the fastest response on shoot availability, portrait sessions, and brand collaborations, send a direct message on Instagram.
               </p>
-              <a href="https://www.instagram.com/craft._.creator/?__pwa=1" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
+              <a id="contact-instagram-dm" href="https://www.instagram.com/craft._.creator/?__pwa=1" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
                 DM @craftcreator on Instagram &rarr;
               </a>
             </div>
 
             <div class="contact-channel-list">
-              <a href="https://wa.me/917385445206" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
+              <a id="contact-whatsapp-card" href="https://wa.me/917385445206" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
                 <div>
                   <span class="contact-channel-label">WhatsApp</span>
-                  <span class="contact-channel-value">+91 73854 45206</span>
+                  <span id="contact-whatsapp-value" class="contact-channel-value">+91 73854 45206</span>
                 </div>
                 <span class="eyebrow">Chat &rarr;</span>
               </a>
 
-              <a href="mailto:anuj.n.gurav@slrtce.com" class="contact-channel-item">
+              <a id="contact-email-card" href="mailto:anuj.n.gurav@slrtce.com" class="contact-channel-item">
                 <div>
                   <span class="contact-channel-label">Email</span>
-                  <span class="contact-channel-value">anuj.n.gurav@slrtce.com</span>
+                  <span id="contact-email-value" class="contact-channel-value">anuj.n.gurav@slrtce.com</span>
                 </div>
                 <span class="eyebrow">Write &rarr;</span>
               </a>
 
-              <a href="https://www.linkedin.com/in/anujgurav05/" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
+              <a id="contact-linkedin-card" href="https://www.linkedin.com/in/anujgurav05/" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
                 <div>
                   <span class="contact-channel-label">LinkedIn</span>
                   <span class="contact-channel-value">Anuj Gurav</span>
