@@ -8,27 +8,33 @@ const crypto = require("node:crypto");
 const COOKIE_NAME = "cc_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
+function getAdminPassword() {
+  return (process.env.ADMIN_PASSWORD || "").trim();
+}
+
 function getSessionSecret() {
-  return (process.env.SESSION_SECRET || "").trim();
+  const explicit = (process.env.SESSION_SECRET || "").trim();
+  if (explicit.length >= 16) return explicit;
+
+  const adminPassword = getAdminPassword();
+  if (!adminPassword) return "";
+
+  // Deterministically derive a high-entropy server-side signing key from
+  // server-only environment state so all serverless function bundles share it
+  // without requiring manual SESSION_SECRET generation.
+  const siteScope = (process.env.SITE_ID || "").trim();
+  return crypto
+    .createHmac("sha256", adminPassword)
+    .update(`craft-creator-session-v1|${siteScope}`)
+    .digest("hex");
 }
 
 function isAuthConfigured() {
-  const secret = getSessionSecret();
-  const hasPasswordHash = Boolean((process.env.ADMIN_PASSWORD_HASH || "").trim());
-  const hasPlainPassword = Boolean((process.env.ADMIN_PASSWORD || "").trim());
-  return secret.length >= 16 && (hasPasswordHash || hasPlainPassword);
+  return Boolean(getAdminPassword());
 }
 
 function getMissingAuthVars() {
-  const missing = [];
-  if (getSessionSecret().length < 16) missing.push("SESSION_SECRET (min 16 chars)");
-  if (
-    !(process.env.ADMIN_PASSWORD_HASH || "").trim() &&
-    !(process.env.ADMIN_PASSWORD || "").trim()
-  ) {
-    missing.push("ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD)");
-  }
-  return missing;
+  return getAdminPassword() ? [] : ["ADMIN_PASSWORD"];
 }
 
 function safeEqual(a, b) {
@@ -46,35 +52,13 @@ function verifyAdminPassword(candidate) {
     return false;
   }
 
-  const storedHash = (process.env.ADMIN_PASSWORD_HASH || "").trim();
-  if (storedHash) {
-    // Expected format: "<salt_hex>:<scrypt_hash_hex>" (64-byte keylen)
-    const parts = storedHash.split(":");
-    if (parts.length === 2) {
-      const [saltHex, hashHex] = parts;
-      if (saltHex && hashHex) {
-        try {
-          const derived = crypto.scryptSync(candidate, saltHex, 64).toString("hex");
-          return safeEqual(derived, hashHex);
-        } catch {
-          return false;
-        }
-      }
-    }
-    // Fallback: raw SHA-256 hex digest if configured that way
-    if (/^[a-f0-9]{64}$/i.test(storedHash)) {
-      const sha = crypto.createHash("sha256").update(candidate, "utf8").digest("hex");
-      return safeEqual(sha.toLowerCase(), storedHash.toLowerCase());
-    }
-    return false;
-  }
+  const configuredPassword = getAdminPassword();
+  if (!configuredPassword) return false;
 
-  const plainPassword = (process.env.ADMIN_PASSWORD || "").trim();
-  if (plainPassword) {
-    return safeEqual(candidate, plainPassword);
-  }
-
-  return false;
+  // Compare fixed-length SHA-256 digests in constant time so password length is never leaked.
+  const candidateDigest = crypto.createHash("sha256").update(candidate, "utf8").digest();
+  const expectedDigest = crypto.createHash("sha256").update(configuredPassword, "utf8").digest();
+  return crypto.timingSafeEqual(candidateDigest, expectedDigest);
 }
 
 function base64UrlEncode(input) {

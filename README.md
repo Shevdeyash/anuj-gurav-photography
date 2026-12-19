@@ -26,8 +26,8 @@ portfolio-upgraded/
 └── netlify/
     └── functions/
         ├── _lib/
-        │   └── auth.js         # Salted scrypt verification, HMAC-SHA256 HttpOnly cookie sessions
-        ├── admin-login.js      # POST /api/admin-login
+        │   └── auth.js         # Timing-safe ADMIN_PASSWORD verification & HMAC-SHA256 HttpOnly cookie sessions
+        ├── admin-login.js      # POST /api/admin-login (rate-limited)
         ├── admin-logout.js     # POST /api/admin-logout
         ├── admin-session.js    # GET  /api/admin-session
         └── imagekit-auth.js    # GET  /api/imagekit-auth (admin-only upload signature)
@@ -40,18 +40,22 @@ portfolio-upgraded/
 - Lightbox transformation: `?tr=w-1600,q-85,f-auto`
 - Folders: `portfolio/motion`, `portfolio/nature`, `portfolio/product`, `portfolio/urban`, `portfolio/instagram`.
 
-## 2. Environment Variables (Netlify)
+## 2. Simple Netlify Environment Variables Setup
 
-Set these in **Netlify Dashboard -> Site configuration -> Environment variables** (see `.env.example`):
+No CLI commands, password hash generators, or extra software are required. In **Netlify Dashboard -> Site configuration -> Environment variables**, add these 4 variables:
 
-| Variable | Purpose |
+| Variable | Value |
 |---|---|
-| `ADMIN_PASSWORD_HASH` | Salted scrypt hash for `admin.html` login |
-| `SESSION_SECRET` | Secret key for signing HttpOnly session cookies |
-| `ADMIN_EMAIL` | Optional display email in console header |
+| `ADMIN_PASSWORD` | Your chosen studio admin password |
 | `IMAGEKIT_URL_ENDPOINT` | `https://ik.imagekit.io/psigw9slj` |
-| `IMAGEKIT_PUBLIC_KEY` | ImageKit public key |
-| `IMAGEKIT_PRIVATE_KEY` | ImageKit private key (server-side signing only) |
+| `IMAGEKIT_PUBLIC_KEY` | Your ImageKit public key |
+| `IMAGEKIT_PRIVATE_KEY` | Your ImageKit private key (server-side signing only) |
+
+The server automatically handles:
+- Timing-safe verification of `ADMIN_PASSWORD`
+- Server-side `HttpOnly` signed session cookie generation (deriving the signing key securely on the server)
+- Login rate limiting (max 6 attempts per 15 minutes per IP)
+- Short-lived ImageKit upload signatures without exposing `IMAGEKIT_PRIVATE_KEY` to the browser
 
 ## 3. Netlify Deployment (Free Tier)
 
@@ -60,3 +64,4 @@ Set these in **Netlify Dashboard -> Site configuration -> Environment variables*
 3. Build command: *(leave empty)*
 4. Publish directory: `.`
 5. Functions directory: `netlify/functions` (configured in `netlify.toml`).
+6. Add the 4 environment variables above and deploy.
