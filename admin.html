@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Studio Console | Craft Creator — Anuj Gurav</title>
+  <title>Studio Media Console | Craft Creator — Anuj Gurav</title>
   <!-- Designed & Developed by Yash Shevde — © 2026 Yash Shevde. All rights reserved. -->
   <meta name="author" content="Yash Shevde" />
   <meta name="copyright" content="© 2026 Yash Shevde. All rights reserved." />
@@ -23,7 +23,7 @@
         <div>
           <p class="eyebrow">Private Client Console</p>
           <h1 class="display-title" style="font-size: 2.25rem; margin-top: 0.35rem;">
-            Craft Creator &mdash; Studio Manager
+            Craft Creator &mdash; Media Manager
           </h1>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
@@ -65,15 +65,14 @@
         <div id="admin-config-bar" class="config-status-bar" aria-label="Backend configuration status">
           <div class="config-badges">
             <span id="cfg-auth" class="config-badge">Auth: Checking...</span>
-            <span id="cfg-supabase" class="config-badge">Database: Checking...</span>
             <span id="cfg-imagekit" class="config-badge">ImageKit Upload: Checking...</span>
           </div>
         </div>
 
         <div id="admin-setup-notice" class="setup-notice" hidden></div>
 
-        <!-- Studio Statistics -->
-        <div class="admin-stats" aria-label="Studio statistics">
+        <!-- Gallery Statistics -->
+        <div class="admin-stats" aria-label="Gallery statistics">
           <div class="stat-card">
             <span class="eyebrow">Total Plates</span>
             <strong id="stat-total-plates">0</strong>
@@ -98,73 +97,12 @@
             <span class="eyebrow">Instagram</span>
             <strong id="stat-instagram">0</strong>
           </div>
-          <div class="stat-card">
-            <span class="eyebrow">Enquiries</span>
-            <strong id="stat-enquiries">&mdash;</strong>
-          </div>
         </div>
 
-        <!-- Workspace Tabs -->
-        <div class="admin-tabs" role="tablist" aria-label="Studio sections">
-          <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-tab="enquiries">
-            01 / Booking Enquiries
-          </button>
-          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-tab="media">
-            02 / Media &amp; Gallery
-          </button>
-        </div>
-
-        <!-- TAB 1: Booking Enquiries -->
-        <div id="tab-enquiries" class="admin-panel" role="tabpanel">
-          <div class="admin-panel-head">
-            <div>
-              <p class="eyebrow">01 &mdash; Client Bookings (Option B)</p>
-              <h2 style="margin: 0; padding: 0; border: 0;">Booking Enquiries (<span id="enquiry-count">0</span>)</h2>
-            </div>
-            <button type="button" id="refresh-enquiries-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">
-              Refresh
-            </button>
-          </div>
-
-          <!-- Search & Filters -->
-          <div class="enquiry-filters">
-            <div class="field">
-              <label for="enquiry-search">Search</label>
-              <input type="search" id="enquiry-search" placeholder="Name, email, phone, location, service..." />
-            </div>
-            <div class="field">
-              <label for="enquiry-status-filter">Status</label>
-              <select id="enquiry-status-filter">
-                <option value="all">All Statuses</option>
-                <option value="new">New</option>
-                <option value="contacted">Contacted</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="completed">Completed</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="enquiry-date-from">Event Date From</label>
-              <input type="date" id="enquiry-date-from" />
-            </div>
-            <div class="field">
-              <label for="enquiry-date-to">Event Date To</label>
-              <input type="date" id="enquiry-date-to" />
-            </div>
-          </div>
-
-          <div id="enquiry-feedback" class="form-feedback" role="status" aria-live="polite"></div>
-
-          <div id="enquiries-list" class="enquiries-list">
-            <!-- Populated by js/admin.js -->
-          </div>
-        </div>
-
-        <!-- TAB 2: Media & Gallery -->
-        <div id="tab-media" class="admin-workspace" role="tabpanel" hidden>
+        <div class="admin-workspace">
           <!-- Upload & Add Frame Panel -->
           <div class="admin-panel">
-            <p class="eyebrow">02A &mdash; ImageKit Upload</p>
+            <p class="eyebrow">01 &mdash; ImageKit Upload</p>
             <h2>Add New Plate</h2>
 
             <form id="upload-form" novalidate>
@@ -221,11 +159,10 @@
           <div class="admin-panel">
             <div class="admin-panel-head">
               <div>
-                <p class="eyebrow">02B &mdash; Catalog</p>
+                <p class="eyebrow">02 &mdash; Manifest</p>
                 <h2 style="margin: 0; padding: 0; border: 0;">Gallery Catalog (<span id="admin-item-count">0</span>)</h2>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                <button type="button" id="sync-db-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Sync to DB</button>
                 <button type="button" id="copy-json-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Copy JSON</button>
                 <button type="button" id="export-json-btn" class="btn btn-primary" style="padding: 0.6rem 1rem;">Export gallery.json</button>
               </div>

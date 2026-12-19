@@ -6,8 +6,6 @@
 // ImageKit portfolio base URL (clear to "" to serve local fallback images from images/)
 const IMAGEKIT_BASE_URL = "https://ik.imagekit.io/psigw9slj/portfolio/";
 
-const BOOKING_ENDPOINT = "/api/booking-submit";
-const GALLERY_API_URL = "/api/gallery";
 const GALLERY_MANIFEST_URL = "data/gallery.json";
 
 const GALLERY_CATEGORIES = ["motion", "nature", "product", "urban"];
@@ -184,21 +182,9 @@ const Lightbox = (() => {
 })();
 
 /* ==========================================================================
-   Gallery Manifest Loader (Supabase API with static gallery.json fallback)
+   Gallery Manifest Loader
    ========================================================================== */
 async function fetchGalleryItems() {
-  try {
-    const apiRes = await fetch(GALLERY_API_URL, { cache: "no-store" });
-    if (apiRes.ok) {
-      const apiData = await apiRes.json();
-      if (Array.isArray(apiData.items) && apiData.items.length > 0) {
-        return apiData.items;
-      }
-    }
-  } catch {
-    // Static hosting / offline fallback to data/gallery.json
-  }
-
   try {
     const response = await fetch(GALLERY_MANIFEST_URL, { cache: "no-store" });
     if (!response.ok) {
@@ -381,160 +367,12 @@ function initArchiveGallery(allItems) {
 }
 
 /* ==========================================================================
-   Integrated Booking Form (Option B: Database-backed via /api/booking-submit)
-   ========================================================================== */
-function initBookingForm() {
-  const form = document.getElementById("booking-form");
-  if (!form) return;
-
-  const dateInput = document.getElementById("booking-date");
-  const submitBtn = document.getElementById("booking-submit");
-  const feedbackEl = document.getElementById("booking-feedback");
-
-  if (dateInput) {
-    const today = new Date().toISOString().split("T")[0];
-    dateInput.min = today;
-  }
-
-  function setFieldError(fieldName, message) {
-    const wrapper = form.querySelector(`[data-field="${fieldName}"]`);
-    if (!wrapper) return;
-    const errEl = wrapper.querySelector(".field-error");
-    wrapper.classList.toggle("has-error", Boolean(message));
-    if (errEl) errEl.textContent = message || "";
-  }
-
-  function showFeedback(type, message) {
-    if (!feedbackEl) return;
-    feedbackEl.className = `form-feedback is-visible ${
-      type === "success" ? "is-success" : "is-error"
-    }`;
-    feedbackEl.textContent = message;
-  }
-
-  function validateForm(values) {
-    let valid = true;
-    const fields = ["name", "email", "phone", "service", "eventDate", "location", "message"];
-    fields.forEach((f) => setFieldError(f, ""));
-
-    if (!values.name || values.name.length < 2) {
-      setFieldError("name", "Please enter your name (at least 2 characters).");
-      valid = false;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(values.email)) {
-      setFieldError("email", "Please enter a valid email address.");
-      valid = false;
-    }
-
-    const digits = values.phone.replace(/\D/g, "");
-    if (digits.length < 7 || digits.length > 15) {
-      setFieldError("phone", "Please enter a valid phone or WhatsApp number (7-15 digits).");
-      valid = false;
-    }
-
-    if (!values.service) {
-      setFieldError("service", "Please select a photography or videography service.");
-      valid = false;
-    }
-
-    if (!values.eventDate) {
-      setFieldError("eventDate", "Please choose an event or project date.");
-      valid = false;
-    } else {
-      const today = new Date().toISOString().split("T")[0];
-      if (values.eventDate < today) {
-        setFieldError("eventDate", "Event date cannot be in the past.");
-        valid = false;
-      }
-    }
-
-    if (!values.location || values.location.length < 2) {
-      setFieldError("location", "Please enter the event or shoot location.");
-      valid = false;
-    }
-
-    if (!values.message || values.message.length < 10) {
-      setFieldError("message", "Please share a brief note (at least 10 characters).");
-      valid = false;
-    }
-
-    return valid;
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (feedbackEl) feedbackEl.className = "form-feedback";
-
-    const values = {
-      name: form.name.value.trim(),
-      email: form.email.value.trim(),
-      phone: form.phone.value.trim(),
-      service: form.service.value.trim(),
-      eventDate: form.eventDate.value.trim(),
-      location: form.location.value.trim(),
-      message: form.message.value.trim(),
-      website: form.website ? form.website.value.trim() : "",
-    };
-
-    if (!validateForm(values)) {
-      showFeedback("error", "Please review the highlighted fields before submitting.");
-      return;
-    }
-
-    const originalLabel = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting...";
-
-    try {
-      const response = await fetch(BOOKING_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(values),
-      });
-
-      const result = await response.json().catch(() => ({}));
-      if (result.fields && typeof result.fields === "object") {
-        Object.entries(result.fields).forEach(([field, msg]) => setFieldError(field, msg));
-      }
-
-      if (!response.ok || result.success !== true) {
-        throw new Error(
-          result.error || "Unable to save your booking enquiry right now."
-        );
-      }
-
-      form.reset();
-      showFeedback(
-        "success",
-        result.message ||
-          "Thank you — your booking enquiry has been saved. Anuj will respond within 24 hours."
-      );
-    } catch (error) {
-      showFeedback(
-        "error",
-        error.message ||
-          "Submission failed. Please try again or reach out via WhatsApp / email."
-      );
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalLabel;
-    }
-  });
-}
-
-/* ==========================================================================
    Bootstrap
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", async () => {
   initNavigation();
   initRevealAnimations();
   Lightbox.init();
-  initBookingForm();
 
   const items = await fetchGalleryItems();
   renderInstagramStrip(items);

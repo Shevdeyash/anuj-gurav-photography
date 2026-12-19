@@ -14,7 +14,20 @@ const {
   parseJsonBody,
   getConfigStatus,
 } = require("./_lib/auth");
-const { checkMemoryRateLimit } = require("./_lib/rateLimit");
+
+const loginAttempts = new Map();
+function checkLoginRateLimit(key) {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const recent = (loginAttempts.get(key) || []).filter((ts) => ts > now - windowMs);
+  if (recent.length >= 6) {
+    loginAttempts.set(key, recent);
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000)) };
+  }
+  recent.push(now);
+  loginAttempts.set(key, recent);
+  return { allowed: true, retryAfterSec: 0 };
+}
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
@@ -33,7 +46,7 @@ exports.handler = async (event) => {
   }
 
   const ipHash = getClientIpHash(event);
-  const limit = checkMemoryRateLimit(`login:${ipHash}`, 6, 15 * 60 * 1000);
+  const limit = checkLoginRateLimit(`login:${ipHash}`);
   if (!limit.allowed) {
     return jsonResponse(
       429,

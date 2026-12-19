@@ -1,32 +1,21 @@
 /**
- * Craft Creator — Production Studio Admin Console
+ * Craft Creator — Studio Media Console
  * Designed & Developed by Yash Shevde
  *
  * Security:
  * - Zero hardcoded passwords, hashes, private keys, or tokens in frontend code.
  * - Authenticated via server-side HttpOnly signed session cookie (/api/admin-login).
  * - ImageKit uploads signed per-request via /api/imagekit-auth.
- * - Booking enquiries stored & managed in Supabase via /api/enquiries.
  */
 
 const IMAGEKIT_CDN_BASE = "https://ik.imagekit.io/psigw9slj/portfolio/";
 const STATIC_MANIFEST_URL = "data/gallery.json";
 
-const ENQUIRY_STATUSES = [
-  { value: "new", label: "New" },
-  { value: "contacted", label: "Contacted" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "completed", label: "Completed" },
-  { value: "rejected", label: "Rejected" },
-];
-
 let galleryItems = [];
-let enquiries = [];
 let activeCategory = "all";
 let selectedFile = null;
 let serverConfig = {
   authConfigured: false,
-  supabaseConfigured: false,
   imagekitConfigured: false,
 };
 
@@ -71,25 +60,12 @@ function resolvePreviewSrc(item) {
   return item.url || item.localPath || "";
 }
 
-function formatDateTime(iso) {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleString("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-  } catch {
-    return iso;
-  }
-}
-
 /* ==========================================================================
    Configuration Status & Statistics
    ========================================================================== */
 function renderConfigStatus(config) {
   serverConfig = config || serverConfig;
   const authBadge = document.getElementById("cfg-auth");
-  const dbBadge = document.getElementById("cfg-supabase");
   const ikBadge = document.getElementById("cfg-imagekit");
   const setupNotice = document.getElementById("admin-setup-notice");
 
@@ -102,15 +78,6 @@ function renderConfigStatus(config) {
     }`;
   }
 
-  if (dbBadge) {
-    dbBadge.textContent = serverConfig.supabaseConfigured
-      ? "Database: Supabase Connected"
-      : "Database: Not Configured";
-    dbBadge.className = `config-badge ${
-      serverConfig.supabaseConfigured ? "is-ok" : "is-warn"
-    }`;
-  }
-
   if (ikBadge) {
     ikBadge.textContent = serverConfig.imagekitConfigured
       ? "ImageKit Upload: Ready"
@@ -120,21 +87,10 @@ function renderConfigStatus(config) {
     }`;
   }
 
-  const missingMessages = [];
-  if (!serverConfig.supabaseConfigured) {
-    missingMessages.push(
-      "<strong>Supabase Database Missing:</strong> Set <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Netlify environment variables and run <code>supabase/schema.sql</code> to enable live booking enquiry storage and DB gallery sync."
-    );
-  }
-  if (!serverConfig.imagekitConfigured) {
-    missingMessages.push(
-      "<strong>ImageKit Server Keys Missing:</strong> Set <code>IMAGEKIT_URL_ENDPOINT</code>, <code>IMAGEKIT_PUBLIC_KEY</code>, and <code>IMAGEKIT_PRIVATE_KEY</code> in Netlify environment variables to enable live ImageKit uploads."
-    );
-  }
-
   if (setupNotice) {
-    if (missingMessages.length) {
-      setupNotice.innerHTML = missingMessages.join("<br />");
+    if (!serverConfig.imagekitConfigured) {
+      setupNotice.innerHTML =
+        "<strong>ImageKit Server Keys Missing:</strong> Set <code>IMAGEKIT_URL_ENDPOINT</code>, <code>IMAGEKIT_PUBLIC_KEY</code>, and <code>IMAGEKIT_PRIVATE_KEY</code> in Netlify environment variables to enable live ImageKit uploads. You can still edit captions and export <code>data/gallery.json</code>.";
       setupNotice.hidden = false;
     } else {
       setupNotice.hidden = true;
@@ -161,226 +117,22 @@ function updateStats() {
   setText("stat-product", byCat.product);
   setText("stat-urban", byCat.urban);
   setText("stat-instagram", byCat.instagram);
-  setText("stat-enquiries", serverConfig.supabaseConfigured ? enquiries.length : "N/A");
-}
-
-/* ==========================================================================
-   Booking Enquiries Management (Option B)
-   ========================================================================== */
-async function loadEnquiries() {
-  const listEl = document.getElementById("enquiries-list");
-  const countEl = document.getElementById("enquiry-count");
-  if (!listEl) return;
-
-  if (!serverConfig.supabaseConfigured) {
-    if (countEl) countEl.textContent = "0";
-    listEl.innerHTML =
-      '<div class="setup-notice">Database is not configured yet. Configure <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Netlify to view and manage booking enquiries.</div>';
-    updateStats();
-    return;
-  }
-
-  const search = document.getElementById("enquiry-search")?.value.trim() || "";
-  const status = document.getElementById("enquiry-status-filter")?.value || "all";
-  const dateFrom = document.getElementById("enquiry-date-from")?.value || "";
-  const dateTo = document.getElementById("enquiry-date-to")?.value || "";
-
-  const params = new URLSearchParams();
-  if (search) params.set("search", search);
-  if (status && status !== "all") params.set("status", status);
-  if (dateFrom) params.set("dateFrom", dateFrom);
-  if (dateTo) params.set("dateTo", dateTo);
-
-  listEl.innerHTML = '<p class="eyebrow" style="padding: 1.5rem 0;">Loading enquiries...</p>';
-  showFeedback("enquiry-feedback", "", "");
-
-  const { ok, data } = await apiFetch(`/api/enquiries?${params.toString()}`);
-  if (!ok) {
-    showFeedback("enquiry-feedback", "error", data.error || "Failed to load enquiries.");
-    listEl.innerHTML = "";
-    return;
-  }
-
-  enquiries = Array.isArray(data.items) ? data.items : [];
-  if (countEl) countEl.textContent = String(enquiries.length);
-  updateStats();
-  renderEnquiriesList();
-}
-
-function renderEnquiriesList() {
-  const listEl = document.getElementById("enquiries-list");
-  if (!listEl) return;
-  listEl.innerHTML = "";
-
-  if (!enquiries.length) {
-    listEl.innerHTML =
-      '<p class="eyebrow" style="padding: 2rem 0;">No booking enquiries match the current filters.</p>';
-    return;
-  }
-
-  const fragment = document.createDocumentFragment();
-
-  enquiries.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "enquiry-card";
-
-    const head = document.createElement("div");
-    head.className = "enquiry-head";
-
-    const titleWrap = document.createElement("div");
-    const title = document.createElement("h3");
-    title.className = "enquiry-title";
-    title.textContent = item.name;
-    const sub = document.createElement("p");
-    sub.className = "eyebrow";
-    sub.textContent = `${item.service} · Submitted ${formatDateTime(item.created_at)}`;
-    titleWrap.append(title, sub);
-
-    const badge = document.createElement("span");
-    badge.className = `status-badge status-${item.status || "new"}`;
-    badge.textContent = item.status || "new";
-
-    head.append(titleWrap, badge);
-
-    const meta = document.createElement("div");
-    meta.className = "enquiry-meta-grid";
-
-    const makeMeta = (label, value, href = "") => {
-      const box = document.createElement("div");
-      const strong = document.createElement("strong");
-      strong.textContent = label;
-      box.appendChild(strong);
-      if (href) {
-        const a = document.createElement("a");
-        a.href = href;
-        a.textContent = value;
-        box.appendChild(a);
-      } else {
-        const span = document.createElement("span");
-        span.textContent = value || "—";
-        box.appendChild(span);
-      }
-      return box;
-    };
-
-    meta.append(
-      makeMeta("Email", item.email, `mailto:${item.email}`),
-      makeMeta("Phone / WhatsApp", item.phone, `tel:${item.phone}`),
-      makeMeta("Event Date", item.event_date),
-      makeMeta("Location", item.location)
-    );
-
-    const msg = document.createElement("div");
-    msg.className = "enquiry-message";
-    msg.textContent = item.message;
-
-    const actions = document.createElement("div");
-    actions.className = "enquiry-actions";
-
-    const statusSelect = document.createElement("select");
-    statusSelect.setAttribute("aria-label", `Status for ${item.name}`);
-    ENQUIRY_STATUSES.forEach((st) => {
-      const opt = document.createElement("option");
-      opt.value = st.value;
-      opt.textContent = st.label;
-      if (st.value === item.status) opt.selected = true;
-      statusSelect.appendChild(opt);
-    });
-
-    const notesInput = document.createElement("input");
-    notesInput.type = "text";
-    notesInput.placeholder = "Internal studio notes...";
-    notesInput.value = item.admin_notes || "";
-    notesInput.setAttribute("aria-label", `Notes for ${item.name}`);
-
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "btn btn-outline-dark";
-    saveBtn.style.padding = "0.5rem 1rem";
-    saveBtn.textContent = "Save";
-
-    saveBtn.addEventListener("click", async () => {
-      saveBtn.disabled = true;
-      saveBtn.textContent = "Saving...";
-      const { ok, data } = await apiFetch("/api/enquiries", {
-        method: "PATCH",
-        body: JSON.stringify({
-          id: item.id,
-          status: statusSelect.value,
-          adminNotes: notesInput.value,
-        }),
-      });
-      saveBtn.disabled = false;
-      saveBtn.textContent = "Save";
-      if (!ok) {
-        showFeedback("enquiry-feedback", "error", data.error || "Failed to update enquiry.");
-        return;
-      }
-      item.status = data.item.status;
-      item.admin_notes = data.item.admin_notes;
-      badge.className = `status-badge status-${item.status}`;
-      badge.textContent = item.status;
-      showFeedback("enquiry-feedback", "success", `Updated enquiry for ${item.name}.`);
-    });
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.type = "button";
-    deleteBtn.className = "btn-danger-link";
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", async () => {
-      if (!window.confirm(`Delete booking enquiry from ${item.name}? This cannot be undone.`)) {
-        return;
-      }
-      deleteBtn.disabled = true;
-      const { ok, data } = await apiFetch(
-        `/api/enquiries?id=${encodeURIComponent(item.id)}`,
-        { method: "DELETE" }
-      );
-      if (!ok) {
-        deleteBtn.disabled = false;
-        showFeedback("enquiry-feedback", "error", data.error || "Failed to delete enquiry.");
-        return;
-      }
-      enquiries = enquiries.filter((e) => e.id !== item.id);
-      document.getElementById("enquiry-count").textContent = String(enquiries.length);
-      updateStats();
-      renderEnquiriesList();
-      showFeedback("enquiry-feedback", "success", `Deleted enquiry from ${item.name}.`);
-    });
-
-    actions.append(statusSelect, notesInput, saveBtn, deleteBtn);
-    card.append(head, meta, msg, actions);
-    fragment.appendChild(card);
-  });
-
-  listEl.appendChild(fragment);
 }
 
 /* ==========================================================================
    Gallery Manifest & Media Management
    ========================================================================== */
 async function loadGalleryIntoAdmin() {
-  let loaded = null;
-  if (serverConfig.supabaseConfigured) {
-    const apiRes = await apiFetch("/api/gallery");
-    if (apiRes.ok && Array.isArray(apiRes.data.items) && apiRes.data.items.length > 0) {
-      loaded = apiRes.data.items;
+  try {
+    const res = await fetch(STATIC_MANIFEST_URL, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      galleryItems = Array.isArray(data.items) ? data.items : [];
     }
+  } catch (err) {
+    console.error("Failed to load gallery.json:", err);
+    galleryItems = [];
   }
-
-  if (!loaded) {
-    try {
-      const res = await fetch(STATIC_MANIFEST_URL, { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        loaded = Array.isArray(data.items) ? data.items : [];
-      }
-    } catch (err) {
-      console.error("Failed to load gallery.json:", err);
-    }
-  }
-
-  galleryItems = loaded || [];
   updateStats();
   renderManifestList();
 }
@@ -430,14 +182,6 @@ function renderManifestList() {
       item.caption = captionInput.value;
     });
 
-    captionInput.addEventListener("change", async () => {
-      if (!serverConfig.supabaseConfigured) return;
-      await apiFetch("/api/gallery", {
-        method: "PATCH",
-        body: JSON.stringify({ id: item.id, caption: captionInput.value }),
-      });
-    });
-
     const foot = document.createElement("div");
     foot.className = "admin-item-foot";
 
@@ -448,12 +192,7 @@ function renderManifestList() {
     removeBtn.type = "button";
     removeBtn.className = "btn-danger-link";
     removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", async () => {
-      if (serverConfig.supabaseConfigured) {
-        await apiFetch(`/api/gallery?id=${encodeURIComponent(item.id)}`, {
-          method: "DELETE",
-        });
-      }
+    removeBtn.addEventListener("click", () => {
       galleryItems = galleryItems.filter((entry) => entry.id !== item.id);
       updateStats();
       renderManifestList();
@@ -499,32 +238,6 @@ async function copyGalleryJson() {
   } catch {
     showFeedback("upload-feedback", "error", "Clipboard write failed. Use Export gallery.json instead.");
   }
-}
-
-async function syncManifestToDb() {
-  const btn = document.getElementById("sync-db-btn");
-  if (!serverConfig.supabaseConfigured) {
-    showFeedback("upload-feedback", "error", "Supabase is not configured.");
-    return;
-  }
-  if (!galleryItems.length) return;
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "Syncing...";
-  }
-  const { ok, data } = await apiFetch("/api/gallery", {
-    method: "POST",
-    body: JSON.stringify({ items: galleryItems }),
-  });
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = "Sync to DB";
-  }
-  if (!ok) {
-    showFeedback("upload-feedback", "error", data.error || "Database sync failed.");
-    return;
-  }
-  showFeedback("upload-feedback", "success", `Synced ${data.synced} gallery plates to Supabase.`);
 }
 
 /* ==========================================================================
@@ -688,13 +401,6 @@ function initUploadForm() {
         caption,
       };
 
-      if (serverConfig.supabaseConfigured) {
-        await apiFetch("/api/gallery", {
-          method: "POST",
-          body: JSON.stringify(newEntry),
-        });
-      }
-
       galleryItems.unshift(newEntry);
       updateStats();
       renderManifestList();
@@ -707,9 +413,7 @@ function initUploadForm() {
       showFeedback(
         "upload-feedback",
         "success",
-        serverConfig.supabaseConfigured
-          ? `Uploaded ${fileName} to /portfolio/${folder} and saved to database.`
-          : `Uploaded ${fileName} to /portfolio/${folder}. Export gallery.json to persist.`
+        `Uploaded ${fileName} to /portfolio/${folder}. Export gallery.json to persist.`
       );
     } catch (error) {
       showFeedback("upload-feedback", "error", error.message || "ImageKit upload failed.");
@@ -742,7 +446,6 @@ function showWorkspace(sessionData) {
 
   renderConfigStatus(sessionData?.config);
   loadGalleryIntoAdmin();
-  loadEnquiries();
 }
 
 function showLoginGate(authConfigured = true) {
@@ -768,26 +471,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const filterTabs = document.getElementById("admin-filter-tabs");
   const exportBtn = document.getElementById("export-json-btn");
   const copyBtn = document.getElementById("copy-json-btn");
-  const syncDbBtn = document.getElementById("sync-db-btn");
-  const refreshEnquiriesBtn = document.getElementById("refresh-enquiries-btn");
 
-  // Workspace tab switching
-  document.querySelectorAll(".admin-tabs [data-tab]").forEach((tabBtn) => {
-    tabBtn.addEventListener("click", () => {
-      const target = tabBtn.dataset.tab;
-      document.querySelectorAll(".admin-tabs [data-tab]").forEach((b) => {
-        const active = b === tabBtn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      const enquiriesPanel = document.getElementById("tab-enquiries");
-      const mediaPanel = document.getElementById("tab-media");
-      if (enquiriesPanel) enquiriesPanel.hidden = target !== "enquiries";
-      if (mediaPanel) mediaPanel.hidden = target !== "media";
-    });
-  });
-
-  // Check existing server session
   const sessionRes = await apiFetch("/api/admin-session");
   if (sessionRes.ok && sessionRes.data.authenticated) {
     showWorkspace(sessionRes.data);
@@ -836,18 +520,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     showLoginGate(true);
   });
 
-  // Enquiry filters
-  let searchTimer = null;
-  document.getElementById("enquiry-search")?.addEventListener("input", () => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(loadEnquiries, 280);
-  });
-  document.getElementById("enquiry-status-filter")?.addEventListener("change", loadEnquiries);
-  document.getElementById("enquiry-date-from")?.addEventListener("change", loadEnquiries);
-  document.getElementById("enquiry-date-to")?.addEventListener("change", loadEnquiries);
-  refreshEnquiriesBtn?.addEventListener("click", loadEnquiries);
-
-  // Gallery category filters
   filterTabs?.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
     if (!btn) return;
@@ -860,7 +532,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   exportBtn?.addEventListener("click", exportGalleryJson);
   copyBtn?.addEventListener("click", copyGalleryJson);
-  syncDbBtn?.addEventListener("click", syncManifestToDb);
 
   initUploadForm();
 });

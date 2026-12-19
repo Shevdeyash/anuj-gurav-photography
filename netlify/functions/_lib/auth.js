@@ -237,13 +237,10 @@ function getConfigStatus() {
   const imagekitEndpoint = (process.env.IMAGEKIT_URL_ENDPOINT || "").trim();
   const imagekitPublicKey = (process.env.IMAGEKIT_PUBLIC_KEY || "").trim();
   const imagekitPrivateKey = (process.env.IMAGEKIT_PRIVATE_KEY || "").trim();
-  const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
-  const supabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
   return {
     authConfigured: isAuthConfigured(),
     missingAuthVars: getMissingAuthVars(),
-    supabaseConfigured: Boolean(supabaseUrl && supabaseServiceKey),
     imagekitConfigured: Boolean(imagekitEndpoint && imagekitPublicKey && imagekitPrivateKey),
     imagekitUrlEndpointConfigured: Boolean(imagekitEndpoint),
     imagekitPublicKeyConfigured: Boolean(imagekitPublicKey),
