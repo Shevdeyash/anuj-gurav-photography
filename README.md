@@ -29,6 +29,7 @@ portfolio-upgraded/
         │   └── auth.js         # Timing-safe ADMIN_PASSWORD verification & HMAC-SHA256 HttpOnly cookie sessions
         ├── admin-login.js      # POST /api/admin-login (rate-limited)
         ├── admin-logout.js     # POST /api/admin-logout
+        ├── admin-password.js   # POST /api/admin-password (persistent scrypt hash via Netlify Blobs)
         ├── admin-session.js    # GET  /api/admin-session
         └── imagekit-auth.js    # GET  /api/imagekit-auth (admin-only upload signature)
 ```
@@ -46,16 +47,23 @@ No CLI commands, password hash generators, or extra software are required. In **
 
 | Variable | Value |
 |---|---|
-| `ADMIN_PASSWORD` | Your chosen studio admin password |
+| `ADMIN_PASSWORD` | Initial studio admin password (changeable anytime inside `admin.html` Settings) |
 | `IMAGEKIT_URL_ENDPOINT` | `https://ik.imagekit.io/psigw9slj` |
 | `IMAGEKIT_PUBLIC_KEY` | Your ImageKit public key |
 | `IMAGEKIT_PRIVATE_KEY` | Your ImageKit private key (server-side signing only) |
 
 The server automatically handles:
-- Timing-safe verification of `ADMIN_PASSWORD`
+- Timing-safe verification of `ADMIN_PASSWORD` (and persistent scrypt password hashes stored in Netlify Blobs when changed in Settings)
 - Server-side `HttpOnly` signed session cookie generation (deriving the signing key securely on the server)
 - Login rate limiting (max 6 attempts per 15 minutes per IP)
 - Short-lived ImageKit upload signatures without exposing `IMAGEKIT_PRIVATE_KEY` to the browser
+
+## 3. Changing Your Admin Password Later
+
+1. Open `https://<your-site>.netlify.app/admin.html` and sign in with your current password.
+2. Scroll to **03 — Security & Settings → Change Admin Password**.
+3. Enter your **Current Password**, **New Password** (min 8 characters), and **Confirm New Password**, then click **Save Password**.
+4. The new salted scrypt hash is saved persistently in Netlify Blobs, takes effect immediately, and survives redeployments.
 
 ## 3. Netlify Deployment (Free Tier)
 

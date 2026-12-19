@@ -1,0 +1,9 @@
+{
+  "name": "anuj-gurav-photography",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Craft Creator — Anuj Gurav Photography Portfolio & Studio Media Console",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

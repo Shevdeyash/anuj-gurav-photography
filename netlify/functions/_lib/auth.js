@@ -7,6 +7,44 @@ const crypto = require("node:crypto");
 
 const COOKIE_NAME = "cc_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
+const BLOB_STORE_NAME = "studio-auth";
+const BLOB_PASSWORD_KEY = "admin-password";
+
+function getPasswordStore() {
+  try {
+    const { getStore } = require("@netlify/blobs");
+    return getStore(BLOB_STORE_NAME);
+  } catch {
+    return null;
+  }
+}
+
+async function getStoredPasswordRecord() {
+  const store = getPasswordStore();
+  if (!store) return null;
+  try {
+    const record = await store.get(BLOB_PASSWORD_KEY, { type: "json" });
+    if (record && typeof record.hash === "string" && record.hash.includes(":")) {
+      return record;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function saveStoredPassword(newPassword) {
+  const store = getPasswordStore();
+  if (!store) {
+    throw new Error("Persistent storage (Netlify Blobs) is unavailable in this environment.");
+  }
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(newPassword, salt, 64).toString("hex");
+  await store.setJSON(BLOB_PASSWORD_KEY, {
+    hash: `${salt}:${derived}`,
+    updatedAt: new Date().toISOString(),
+  });
+}
 
 function getAdminPassword() {
   return (process.env.ADMIN_PASSWORD || "").trim();
@@ -47,9 +85,22 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function verifyAdminPassword(candidate) {
+async function verifyAdminPassword(candidate) {
   if (typeof candidate !== "string" || candidate.length === 0 || candidate.length > 256) {
     return false;
+  }
+
+  // Prefer persistently updated password hash in Netlify Blobs when present
+  const stored = await getStoredPasswordRecord();
+  if (stored) {
+    const [saltHex, hashHex] = stored.hash.split(":");
+    if (!saltHex || !hashHex) return false;
+    try {
+      const derived = crypto.scryptSync(candidate, saltHex, 64).toString("hex");
+      return safeEqual(derived, hashHex);
+    } catch {
+      return false;
+    }
   }
 
   const configuredPassword = getAdminPassword();
@@ -243,6 +294,7 @@ module.exports = {
   isAuthConfigured,
   getMissingAuthVars,
   verifyAdminPassword,
+  saveStoredPassword,
   createSessionToken,
   verifySession,
   buildSessionCookie,

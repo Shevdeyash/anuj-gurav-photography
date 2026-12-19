@@ -182,6 +182,41 @@
             </div>
           </div>
         </div>
+
+        <!-- Settings Section -->
+        <section class="admin-panel" style="margin-top: 2rem;" aria-label="Studio Settings">
+          <div class="admin-panel-head">
+            <div>
+              <p class="eyebrow">03 &mdash; Security &amp; Settings</p>
+              <h2 style="margin: 0; padding: 0; border: 0;">Change Admin Password</h2>
+            </div>
+          </div>
+
+          <form id="change-password-form" novalidate style="max-width: 34rem;">
+            <div class="form-grid">
+              <div class="field">
+                <label for="current-password">Current Password</label>
+                <input type="password" id="current-password" name="currentPassword" autocomplete="current-password" placeholder="Enter current studio password" required />
+              </div>
+
+              <div class="field">
+                <label for="new-password">New Password (min 8 characters)</label>
+                <input type="password" id="new-password" name="newPassword" autocomplete="new-password" placeholder="Enter new studio password" minlength="8" required />
+              </div>
+
+              <div class="field">
+                <label for="confirm-password">Confirm New Password</label>
+                <input type="password" id="confirm-password" name="confirmPassword" autocomplete="new-password" placeholder="Re-enter new studio password" minlength="8" required />
+              </div>
+
+              <div style="margin-top: 0.25rem;">
+                <button type="submit" id="save-password-btn" class="btn btn-primary">Save Password</button>
+              </div>
+            </div>
+
+            <div id="password-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </section>
       </section>
     </div>
   </main>

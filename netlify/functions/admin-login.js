@@ -65,7 +65,7 @@ exports.handler = async (event) => {
     return jsonResponse(400, { error: "Please enter the studio password." });
   }
 
-  if (!verifyAdminPassword(password)) {
+  if (!(await verifyAdminPassword(password))) {
     return jsonResponse(401, { error: "Invalid credentials." });
   }
 

@@ -534,4 +534,74 @@ document.addEventListener("DOMContentLoaded", async () => {
   copyBtn?.addEventListener("click", copyGalleryJson);
 
   initUploadForm();
+  initChangePasswordForm();
 });
+
+/* ==========================================================================
+   Settings — Change Admin Password
+   ========================================================================== */
+function initChangePasswordForm() {
+  const form = document.getElementById("change-password-form");
+  const submitBtn = document.getElementById("save-password-btn");
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showFeedback("password-feedback", "", "");
+
+    const currentPassword = document.getElementById("current-password")?.value || "";
+    const newPassword = document.getElementById("new-password")?.value || "";
+    const confirmPassword = document.getElementById("confirm-password")?.value || "";
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      showFeedback("password-feedback", "error", "Please fill in all password fields.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      showFeedback("password-feedback", "error", "New password must be at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showFeedback("password-feedback", "error", "New password and confirmation do not match.");
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      showFeedback("password-feedback", "error", "New password must differ from the current password.");
+      return;
+    }
+
+    const originalText = submitBtn ? submitBtn.textContent : "Save Password";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+    }
+
+    try {
+      const res = await apiFetch("/api/admin-password", {
+        method: "POST",
+        body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+      });
+
+      if (!res.ok || !res.data.success) {
+        throw new Error(res.data.error || "Unable to update password.");
+      }
+
+      form.reset();
+      showFeedback(
+        "password-feedback",
+        "success",
+        res.data.message || "Admin password updated successfully."
+      );
+    } catch (error) {
+      showFeedback("password-feedback", "error", error.message || "Password update failed.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  });
+}
