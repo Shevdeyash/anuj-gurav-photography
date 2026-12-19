@@ -2,6 +2,12 @@
   publish = "."
   functions = "netlify/functions"
 
+# IMAGEKIT_URL_ENDPOINT is the public image delivery URL and is intentionally
+# used in client-side HTML/JS and the CSP, so it is excluded from secrets
+# scanning. Private values (IMAGEKIT_PRIVATE_KEY, ADMIN_PASSWORD) remain scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "IMAGEKIT_URL_ENDPOINT"
+
 [functions]
   node_bundler = "esbuild"
   included_files = []
