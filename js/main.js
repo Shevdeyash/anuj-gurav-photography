@@ -329,13 +329,38 @@ function initArchiveGallery(allItems) {
 
       meta.append(caption, tag);
       card.append(media, meta);
-      card.addEventListener("click", () => Lightbox.open(filtered, index, card));
+      card.addEventListener("click", (event) => {
+        const isTouchLike =
+          window.matchMedia &&
+          window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+        if (isTouchLike && !card.classList.contains("is-focused")) {
+          event.preventDefault();
+          grid.querySelectorAll(".gallery-card.is-focused").forEach((el) => {
+            el.classList.remove("is-focused");
+          });
+          grid.classList.add("has-focus");
+          card.classList.add("is-focused");
+          return;
+        }
+        Lightbox.open(filtered, index, card);
+      });
       fragment.appendChild(card);
     });
 
+    grid.classList.remove("has-focus");
     grid.innerHTML = "";
     grid.appendChild(fragment);
   }
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#gallery-grid .gallery-card")) {
+      grid.classList.remove("has-focus");
+      grid.querySelectorAll(".gallery-card.is-focused").forEach((el) => {
+        el.classList.remove("is-focused");
+      });
+    }
+  });
 
   filterWrap.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
