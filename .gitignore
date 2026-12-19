@@ -1,0 +1,22 @@
+# Dependencies & local tooling
+node_modules/
+.netlify/
+.cache/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Backups & temporary files
+*.bak
+*.log
+*_backup_*
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

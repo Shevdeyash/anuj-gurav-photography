@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Studio Console | Craft Creator — Anuj Gurav</title>
+  <!-- Designed & Developed by Yash Shevde — © 2026 Yash Shevde. All rights reserved. -->
+  <meta name="author" content="Yash Shevde" />
+  <meta name="copyright" content="© 2026 Yash Shevde. All rights reserved." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="surface-dark">
+
+  <main class="admin-shell">
+    <div class="container">
+      <header class="admin-header">
+        <div>
+          <p class="eyebrow">Private Client Console</p>
+          <h1 class="display-title" style="font-size: 2.25rem; margin-top: 0.35rem;">
+            Craft Creator &mdash; Studio Manager
+          </h1>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+          <span id="admin-user-badge" class="eyebrow" hidden></span>
+          <a href="index.html" class="btn btn-outline-dark">View Site</a>
+          <button type="button" id="admin-logout-btn" class="btn btn-outline-dark" hidden>Sign Out</button>
+        </div>
+      </header>
+
+      <!-- Server-Side Auth Gate -->
+      <section id="admin-gate" class="admin-gate" aria-label="Admin authentication">
+        <p class="eyebrow">Restricted Access</p>
+        <h2 class="display-title" style="font-size: 1.85rem; margin: 0.5rem 0 1rem;">
+          Sign In to Studio Console
+        </h2>
+        <p style="font-size: 0.88rem; color: var(--ink-light-muted); margin-bottom: 1.5rem;">
+          Authenticated server-side via signed HttpOnly session cookie.
+        </p>
+
+        <div id="auth-config-warning" class="setup-notice" hidden>
+          <strong>Server Auth Not Configured:</strong> Set <code>ADMIN_PASSWORD_HASH</code> (or <code>ADMIN_PASSWORD</code>) and <code>SESSION_SECRET</code> in Netlify environment variables.
+        </div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="field">
+            <label for="admin-passcode">Studio Password</label>
+            <input type="password" id="admin-passcode" autocomplete="current-password" placeholder="Enter studio password" required />
+            <span id="admin-login-error" class="field-error" aria-live="polite"></span>
+          </div>
+          <div style="margin-top: 1.25rem;">
+            <button type="submit" id="admin-login-submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Studio Workspace -->
+      <section id="admin-app" hidden>
+        <!-- Configuration Status Bar -->
+        <div id="admin-config-bar" class="config-status-bar" aria-label="Backend configuration status">
+          <div class="config-badges">
+            <span id="cfg-auth" class="config-badge">Auth: Checking...</span>
+            <span id="cfg-supabase" class="config-badge">Database: Checking...</span>
+            <span id="cfg-imagekit" class="config-badge">ImageKit Upload: Checking...</span>
+          </div>
+        </div>
+
+        <div id="admin-setup-notice" class="setup-notice" hidden></div>
+
+        <!-- Studio Statistics -->
+        <div class="admin-stats" aria-label="Studio statistics">
+          <div class="stat-card">
+            <span class="eyebrow">Total Plates</span>
+            <strong id="stat-total-plates">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Motion</span>
+            <strong id="stat-motion">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Nature</span>
+            <strong id="stat-nature">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Product</span>
+            <strong id="stat-product">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Urban</span>
+            <strong id="stat-urban">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Instagram</span>
+            <strong id="stat-instagram">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="eyebrow">Enquiries</span>
+            <strong id="stat-enquiries">&mdash;</strong>
+          </div>
+        </div>
+
+        <!-- Workspace Tabs -->
+        <div class="admin-tabs" role="tablist" aria-label="Studio sections">
+          <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-tab="enquiries">
+            01 / Booking Enquiries
+          </button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-tab="media">
+            02 / Media &amp; Gallery
+          </button>
+        </div>
+
+        <!-- TAB 1: Booking Enquiries -->
+        <div id="tab-enquiries" class="admin-panel" role="tabpanel">
+          <div class="admin-panel-head">
+            <div>
+              <p class="eyebrow">01 &mdash; Client Bookings (Option B)</p>
+              <h2 style="margin: 0; padding: 0; border: 0;">Booking Enquiries (<span id="enquiry-count">0</span>)</h2>
+            </div>
+            <button type="button" id="refresh-enquiries-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">
+              Refresh
+            </button>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="enquiry-filters">
+            <div class="field">
+              <label for="enquiry-search">Search</label>
+              <input type="search" id="enquiry-search" placeholder="Name, email, phone, location, service..." />
+            </div>
+            <div class="field">
+              <label for="enquiry-status-filter">Status</label>
+              <select id="enquiry-status-filter">
+                <option value="all">All Statuses</option>
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="completed">Completed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="enquiry-date-from">Event Date From</label>
+              <input type="date" id="enquiry-date-from" />
+            </div>
+            <div class="field">
+              <label for="enquiry-date-to">Event Date To</label>
+              <input type="date" id="enquiry-date-to" />
+            </div>
+          </div>
+
+          <div id="enquiry-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+          <div id="enquiries-list" class="enquiries-list">
+            <!-- Populated by js/admin.js -->
+          </div>
+        </div>
+
+        <!-- TAB 2: Media & Gallery -->
+        <div id="tab-media" class="admin-workspace" role="tabpanel" hidden>
+          <!-- Upload & Add Frame Panel -->
+          <div class="admin-panel">
+            <p class="eyebrow">02A &mdash; ImageKit Upload</p>
+            <h2>Add New Plate</h2>
+
+            <form id="upload-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="upload-folder">Target Folder</label>
+                  <select id="upload-folder" name="folder" required>
+                    <option value="motion">portfolio/motion</option>
+                    <option value="nature">portfolio/nature</option>
+                    <option value="product">portfolio/product</option>
+                    <option value="urban">portfolio/urban</option>
+                    <option value="instagram">portfolio/instagram</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="upload-caption">Caption</label>
+                  <input type="text" id="upload-caption" name="caption" placeholder="e.g. Monsoon Silhouette — Frame 16" required />
+                </div>
+
+                <div class="field">
+                  <label for="upload-file">Select Image</label>
+                  <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose image file to upload">
+                    <p style="font-size: 0.88rem; color: var(--ink-light);">Drop image here or click to browse</p>
+                    <p id="upload-file-meta" class="eyebrow" style="margin-top: 0.45rem;">JPG, JPEG, PNG, WEBP</p>
+                  </div>
+                  <input type="file" id="upload-file" accept="image/*" class="sr-only" />
+                </div>
+
+                <div id="upload-preview-box" class="preview-box">
+                  <img id="upload-preview-img" src="" alt="Selected upload preview" />
+                </div>
+
+                <div id="upload-progress-wrap" class="upload-progress-wrap" hidden>
+                  <div class="upload-progress-meta">
+                    <span class="eyebrow">Upload Progress</span>
+                    <span id="upload-progress-pct" class="eyebrow">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="upload-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;">
+                  <button type="submit" id="upload-submit-btn" class="btn btn-primary">Upload to ImageKit</button>
+                </div>
+              </div>
+
+              <div id="upload-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <!-- Manifest Editor & Export -->
+          <div class="admin-panel">
+            <div class="admin-panel-head">
+              <div>
+                <p class="eyebrow">02B &mdash; Catalog</p>
+                <h2 style="margin: 0; padding: 0; border: 0;">Gallery Catalog (<span id="admin-item-count">0</span>)</h2>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <button type="button" id="sync-db-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Sync to DB</button>
+                <button type="button" id="copy-json-btn" class="btn btn-outline-dark" style="padding: 0.6rem 1rem;">Copy JSON</button>
+                <button type="button" id="export-json-btn" class="btn btn-primary" style="padding: 0.6rem 1rem;">Export gallery.json</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;" id="admin-filter-tabs">
+              <button type="button" class="filter-btn is-active" data-category="all">All</button>
+              <button type="button" class="filter-btn" data-category="motion">Motion</button>
+              <button type="button" class="filter-btn" data-category="nature">Nature</button>
+              <button type="button" class="filter-btn" data-category="product">Product</button>
+              <button type="button" class="filter-btn" data-category="urban">Urban</button>
+              <button type="button" class="filter-btn" data-category="instagram">Instagram</button>
+            </div>
+
+            <div id="admin-items-list" class="admin-items-list">
+              <!-- Populated by js/admin.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

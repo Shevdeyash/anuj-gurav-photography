@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Archive | Craft Creator — Anuj Gurav</title>
+  <meta name="description" content="Complete curated photography archive by Anuj Gurav across Motion, Nature, Product, and Urban series." />
+  <!-- Designed & Developed by Yash Shevde — © 2026 Yash Shevde. All rights reserved. -->
+  <meta name="author" content="Yash Shevde" />
+  <meta name="copyright" content="© 2026 Yash Shevde. All rights reserved." />
+  <link rel="canonical" href="https://anuj-gurav-photography.netlify.app/projects.html" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="Project Archive | Craft Creator — Anuj Gurav" />
+  <meta property="og:description" content="Explore 60 curated photographs across Motion, Nature, Product, and Urban series by Anuj Gurav." />
+  <meta property="og:url" content="https://anuj-gurav-photography.netlify.app/projects.html" />
+  <meta property="og:image" content="https://ik.imagekit.io/psigw9slj/portfolio/motion/1.jpeg?tr=w-1200,q-85,f-auto" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Rozha+One&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="surface-dark">
+
+  <!-- Navbar -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-mark">
+        CRAFT CREATOR
+        <span>Anuj Gurav</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="index.html#home">Home</a></li>
+          <li><a href="index.html#services">Services</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="projects.html" class="is-active">Gallery</a></li>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <button id="menu-btn" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="menu" class="mobile-drawer" aria-label="Mobile navigation">
+      <ul>
+        <li><a href="index.html#home">Home</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="projects.html">Gallery</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero surface-dark">
+      <div class="container">
+        <p class="eyebrow">Archive &middot; 2020 &ndash; 2026 &middot; <span lang="mr" class="marathi-inline">संग्रह</span></p>
+        <h1 class="display-title hero-title" style="margin-top: 0.75rem;">
+          Project <span class="display-italic">Gallery</span>
+        </h1>
+        <p class="hero-lead" style="margin-bottom: 0;">
+          Browse by discipline below or open any plate to inspect in fullscreen.
+        </p>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <div class="filter-bar" role="region" aria-label="Gallery category filters">
+      <div class="container filter-bar-inner">
+        <div class="filter-tabs" id="gallery-filters">
+          <button type="button" class="filter-btn is-active" data-category="all">All</button>
+          <button type="button" class="filter-btn" data-category="motion">Motion</button>
+          <button type="button" class="filter-btn" data-category="nature">Nature</button>
+          <button type="button" class="filter-btn" data-category="product">Product</button>
+          <button type="button" class="filter-btn" data-category="urban">Urban</button>
+        </div>
+        <span id="gallery-count" class="eyebrow">Loading archive...</span>
+      </div>
+    </div>
+
+    <!-- Gallery Grid -->
+    <section class="section surface-dark" style="padding-top: 3rem;">
+      <div class="container">
+        <div id="gallery-grid" class="gallery-grid" aria-live="polite">
+          <!-- Populated dynamically from gallery manifest via js/main.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer surface-dark">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <div class="brand-mark">CRAFT CREATOR</div>
+          <p class="eyebrow" style="margin-top: 0.5rem;">Capturing light, emotion, and timelessness — one frame at a time.</p>
+        </div>
+
+        <div class="footer-socials" aria-label="Social and contact links">
+          <a href="https://www.instagram.com/craft._.creator/?__pwa=1" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/anujgurav05/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+              <rect x="2" y="9" width="4" height="12" />
+              <circle cx="4" cy="4" r="2" />
+            </svg>
+          </a>
+          <a href="mailto:anuj.n.gurav@slrtce.com" class="social-link" aria-label="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" />
+              <path d="m2 6 10 7 10-7" />
+            </svg>
+          </a>
+          <a href="tel:+917385445206" class="social-link" aria-label="Phone">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Anuj Gurav &middot; Craft Creator. Crafted in Mumbai.</span>
+        <a href="index.html#projects" class="eyebrow">&larr; Back to Portfolio</a>
+      </div>
+
+      <p class="footer-dev-credit">Developed by Yash Shevde</p>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <div class="lightbox-top">
+      <span id="lightbox-counter" class="lightbox-counter">01 / 01</span>
+      <button type="button" id="lightbox-close" class="lightbox-close">Close &times;</button>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" id="lightbox-prev" class="lightbox-nav" aria-label="Previous image">&larr;</button>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="" />
+      </figure>
+      <button type="button" id="lightbox-next" class="lightbox-nav" aria-label="Next image">&rarr;</button>
+    </div>
+    <div class="lightbox-bottom">
+      <span id="lightbox-caption" class="lightbox-caption"></span>
+      <span class="lightbox-hint">Esc to close &middot; &larr; / &rarr; to navigate</span>
+    </div>
+  </div>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
