@@ -1,75 +1,38 @@
-# Craft Creator — Anuj Gurav Photography Portfolio
+# Craft Creator — Photography Portfolio
 
-Editorial photography portfolio for **Anuj Gurav (Craft Creator)** — an Electronics and Telecommunication (EXTC) Engineering graduate and Mumbai-based photographer rooted in Maharashtra's Kolhapur and Satara visual heritage. Built with a zero-build static frontend, ImageKit CDN delivery, and Netlify Functions for secure ImageKit media management.
+A photography portfolio designed and developed for **Anuj Gurav**, bringing his creative work, photography services and visual identity together in a dedicated online space.
 
-## Project Structure
+Craft Creator is built around a clean, editorial design approach that allows the photographs to take centre stage. The website presents selected work through an organised gallery, introduces the photographer and his services, and provides a direct way for visitors to get in touch for enquiries and bookings.
 
-```text
-portfolio-upgraded/
-├── index.html                  # Homepage (Hero, Services, Projects, Instagram strip, About, Contact for Bookings)
-├── projects.html               # Filterable 60-plate archive with hover/tap focus & fullscreen lightbox
-├── admin.html                  # Protected ImageKit Media Manager
-├── favicon.svg                 # Editorial monogram favicon
-├── robots.txt                  # Search engine directives (blocks /admin.html & /api/)
-├── sitemap.xml                 # Public sitemap
-├── netlify.toml                # Publish config, /api/* redirects, security & cache headers
-├── .env.example                # Environment variable template
-├── .gitignore                  # Excludes .env, node_modules, .netlify, OS artifacts
-├── css/
-│   └── styles.css              # Editorial charcoal/paper/terracotta design system & responsive rules
-├── js/
-│   ├── main.js                 # Gallery loader, hover/tap focus, lightbox, scroll reveal
-│   └── admin.js                # Server-authenticated ImageKit media console
-├── data/
-│   └── gallery.json            # 68-item gallery manifest (60 archive + 8 Instagram plates)
-├── images/                     # Local fallback backups (68 gallery/instagram + 6 root assets)
-└── netlify/
-    └── functions/
-        ├── _lib/
-        │   └── auth.js         # Timing-safe ADMIN_PASSWORD verification & HMAC-SHA256 HttpOnly cookie sessions
-        ├── admin-login.js      # POST /api/admin-login (rate-limited)
-        ├── admin-logout.js     # POST /api/admin-logout
-        ├── admin-password.js   # POST /api/admin-password (persistent scrypt hash via Netlify Blobs)
-        ├── admin-session.js    # GET  /api/admin-session
-        └── imagekit-auth.js    # GET  /api/imagekit-auth (admin-only upload signature)
-```
+The portfolio also includes a private admin panel, allowing gallery content to be managed without manually editing the website.
 
-## 1. ImageKit CDN Setup
+**Live Website:** https://anuj-gurav-photography.netlify.app/
 
-- CDN Base: `https://ik.imagekit.io/psigw9slj/portfolio/`
-- Grid transformation: `?tr=w-900,q-80,f-auto`
-- Lightbox transformation: `?tr=w-1600,q-85,f-auto`
-- Folders: `portfolio/motion`, `portfolio/nature`, `portfolio/product`, `portfolio/urban`, `portfolio/instagram`.
+## Features
 
-## 2. Simple Netlify Environment Variables Setup
+- **Editorial Design:** A minimal, dark visual style with carefully considered typography, layouts and imagery.
+- **Photography Gallery:** A collection of photographs organised into categories for easy browsing.
+- **Projects & Services:** Dedicated sections showcasing the photographer's work and photography offerings.
+- **About the Photographer:** A personal introduction to Anuj Gurav and his creative background.
+- **Contact & Bookings:** Convenient contact details and links for photography enquiries.
+- **Admin Panel:** A private management interface for uploading, organising and managing gallery images.
+- **Image Management:** ImageKit integration for image hosting and CDN-based delivery.
+- **Responsive Experience:** Layouts adapted for desktop and mobile devices.
 
-No CLI commands, password hash generators, or extra software are required. In **Netlify Dashboard -> Site configuration -> Environment variables**, add these 4 variables:
+## Technology
 
-| Variable | Value |
-|---|---|
-| `ADMIN_PASSWORD` | Initial studio admin password (changeable anytime inside `admin.html` Settings) |
-| `IMAGEKIT_URL_ENDPOINT` | `https://ik.imagekit.io/psigw9slj` |
-| `IMAGEKIT_PUBLIC_KEY` | Your ImageKit public key |
-| `IMAGEKIT_PRIVATE_KEY` | Your ImageKit private key (server-side signing only) |
+**Frontend:** HTML5, CSS3, JavaScript
 
-The server automatically handles:
-- Timing-safe verification of `ADMIN_PASSWORD` (and persistent scrypt password hashes stored in Netlify Blobs when changed in Settings)
-- Server-side `HttpOnly` signed session cookie generation (deriving the signing key securely on the server)
-- Login rate limiting (max 6 attempts per 15 minutes per IP)
-- Short-lived ImageKit upload signatures without exposing `IMAGEKIT_PRIVATE_KEY` to the browser
+**Image Management:** ImageKit
 
-## 3. Changing Your Admin Password Later
+**Hosting & Backend:** Netlify, Netlify Functions
 
-1. Open `https://<your-site>.netlify.app/admin.html` and sign in with your current password.
-2. Scroll to **03 — Security & Settings → Change Admin Password**.
-3. Enter your **Current Password**, **New Password** (min 8 characters), and **Confirm New Password**, then click **Save Password**.
-4. The new salted scrypt hash is saved persistently in Netlify Blobs, takes effect immediately, and survives redeployments.
+## Project History
 
-## 3. Netlify Deployment (Free Tier)
+This is the current version of the Craft Creator photography portfolio, developed as an improved iteration of the earlier website.
 
-1. Connect `Shevdeyash/anuj-gurav-photography` to Netlify.
-2. Branch: `main`
-3. Build command: *(leave empty)*
-4. Publish directory: `.`
-5. Functions directory: `netlify/functions` (configured in `netlify.toml`).
-6. Add the 4 environment variables above and deploy.
+**Previous Version:** [Photographer Portfolio](https://github.com/Shevdeyash/Photographer-portfolio)
+
+---
+
+Designed and developed by **[Yash Shevde](https://github.com/Shevdeyash)**.
