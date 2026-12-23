@@ -362,7 +362,7 @@ function createGalleryImg(item) {
 }
 
 /* ==========================================================================
-   Instagram Filmstrip with Prev/Next Controls & Snap Scroll (index.html)
+   Instagram Continuous Infinite Marquee (index.html)
    ========================================================================== */
 function renderInstagramStrip(allItems) {
   const strip = document.getElementById("instaScroll");
@@ -372,29 +372,28 @@ function renderInstagramStrip(allItems) {
   if (!instaItems.length) return;
 
   const fragment = document.createDocumentFragment();
-  instaItems.forEach((item, idx) => {
-    const tile = document.createElement("button");
-    tile.type = "button";
-    tile.className = "insta-tile";
-    tile.setAttribute("aria-label", `View ${item.caption || "Instagram photo"}`);
-    tile.appendChild(createGalleryImg(item));
-    tile.addEventListener("click", () => Lightbox.open(instaItems, idx, tile));
-    fragment.appendChild(tile);
-  });
+  // Duplicate once for seamless -50% infinite loop
+  for (let pass = 0; pass < 2; pass++) {
+    instaItems.forEach((item, idx) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "insta-tile";
+      tile.setAttribute("aria-label", `View ${item.caption || "Instagram photo"}`);
+      if (pass === 1) {
+        tile.setAttribute("aria-hidden", "true");
+        tile.tabIndex = -1;
+      }
+      const img = createGalleryImg(item);
+      img.width = 180;
+      img.height = 210;
+      tile.appendChild(img);
+      tile.addEventListener("click", () => Lightbox.open(instaItems, idx, tile));
+      fragment.appendChild(tile);
+    });
+  }
 
   strip.innerHTML = "";
   strip.appendChild(fragment);
-
-  const prevBtn = document.getElementById("insta-prev");
-  const nextBtn = document.getElementById("insta-next");
-  const stepWidth = 220;
-
-  prevBtn?.addEventListener("click", () => {
-    strip.scrollBy({ left: -stepWidth, behavior: "smooth" });
-  });
-  nextBtn?.addEventListener("click", () => {
-    strip.scrollBy({ left: stepWidth, behavior: "smooth" });
-  });
 }
 
 /* ==========================================================================

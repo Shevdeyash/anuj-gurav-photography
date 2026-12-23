@@ -683,11 +683,14 @@ button {
 .instagram-strip {
   display: flex;
   gap: 1rem;
+  padding-right: 1rem;
   width: max-content;
-  animation: stripScroll 40s linear infinite;
+  will-change: transform;
+  animation: stripScroll 38s linear infinite;
 }
 
-.instagram-strip:hover {
+.instagram-strip:hover,
+.instagram-strip:focus-within {
   animation-play-state: paused;
 }
 
@@ -1868,70 +1871,14 @@ button {
 
 
 /* ==========================================================================
-   Phase 6 — Instagram Strip Controls, Contact Readability & Admin UI Polish
+   Phase 6 — Contact Readability & Admin UI Polish
    ========================================================================== */
-.instagram-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.insta-nav-group {
-  display: inline-flex;
-  gap: 0.45rem;
-}
-
-.insta-nav-btn {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--border-dark-strong);
-  color: var(--ink-light);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-
-.insta-nav-btn:hover {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-}
-
 .instagram-strip-wrap {
   position: relative;
   overflow: hidden;
   border-top: 1px solid var(--border-dark);
   border-bottom: 1px solid var(--border-dark);
   padding-block: 1.25rem;
-}
-
-.instagram-strip-wrap::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 3.5rem;
-  background: linear-gradient(to left, var(--bg-charcoal), transparent);
-  pointer-events: none;
-}
-
-.instagram-strip {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  padding-bottom: 0.35rem;
-  padding-right: 2.5rem;
-  animation: none;
-}
-
-.insta-tile {
-  scroll-snap-align: start;
 }
 
 /* Contact Section Readability */
